@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Commercial Performance Intelligence | Guernot Exantus</title>
+<link rel="stylesheet" href="./styles.css?v=1">
+<script type="module" src="./app.js?v=1"></script>
+</head><body>
+<a class="skip" href="#main">Skip to report</a>
+<div class="layout">
+<aside class="sidebar">
+ <div class="identity"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Commercial<br>Intelligence</strong><small>Revenue Operations</small></div></div>
+ <nav aria-label="Report views" class="nav">
+  <button data-view="performance" aria-current="page">Performance overview</button>
+  <button data-view="accounts">Customer &amp; product</button>
+  <button data-view="incentives">Sales incentives · SIP</button>
+  <button data-view="model">Data &amp; Power BI</button>
+ </nav>
+ <div class="sidebar-foot"><div class="source"><span class="dot"></span><span><strong>Synthetic data</strong><small>November 2026 close</small></span></div><p>Independent portfolio project. No employer, customer or payroll records.</p><a href="https://github.com/Guernot/commercial-performance-intelligence">View GitHub repository ↗</a><a href="https://github.com/Guernot">Guernot Exantus ↗</a></div>
+</aside>
+<main id="main">
+ <header class="page-header"><div><p class="eyebrow">Commercial performance intelligence</p><h1 id="heading">Performance overview</h1><p class="subtle" id="context"></p></div><div class="status"><span class="dot"></span> Fictional portfolio · EUR</div></header>
+ <div class="filters" aria-label="Commercial scope">
+  <label>Reporting period<select id="period"></select></label>
+  <label>Region<select id="region"></select></label>
+  <label>Country<select id="country"></select></label>
+  <label>Sales rep<select id="rep"></select></label>
+  <label>Product<select id="product"></select></label>
+  <button id="reset" class="secondary">Reset</button>
+ </div>
+ <div id="error" role="alert" hidden></div>
+ <section id="performance" class="view">
+  <div class="section-title"><div><h2>Commercial scorecard</h2><p class="subtle">Net closed-won bookings · closed months only</p></div><button id="performance-export" class="secondary">Export scorecard CSV</button></div>
+  <div id="performance-kpis" class="kpi-grid"></div>
+  <div class="chart-grid">
+   <section class="panel"><div class="panel-head"><div><h2>Monthly bookings</h2><p class="subtle">2026 actuals vs operating plan vs comparable 2025</p></div><span class="small">Full closed year · scope filters</span></div><div id="monthly-chart"></div><details><summary>Monthly data table</summary><div id="monthly-table" class="table-scroll"></div></details></section>
+   <section class="panel"><div class="panel-head"><div><h2>Commercial mix</h2><p class="subtle">Selected period</p></div></div><div id="mix"></div><h3>Product performance</h3><div id="product-bars"></div></section>
+  </div>
+  <section class="panel"><div class="panel-head"><div><h2>Territory &amp; sales rep performance</h2><p class="subtle">Quota, variance, year-over-year and direct contribution</p></div><label class="compact">Group by<select id="group"><option value="rep">Sales rep</option><option value="region">Region</option><option value="product">Product</option></select></label></div><div id="performance-table" class="table-scroll"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Full-year book of business</h2><p class="subtle">All 2026 months · same commercial filters · independent of selected reporting period</p></div><span class="label">FC9+3 → FC11+1</span></div><div id="fy-kpis" class="mini-grid"></div><div class="chart-grid two"><div><h3>Forecast version movement</h3><div id="forecast-bridge"></div></div><div><h3>December pipeline coverage</h3><div id="coverage"></div><p class="subtle">Open pipeline is not added to the latest estimate; it is a separate coverage indicator.</p></div></div><h3>Open pipeline by closing stage</h3><div id="stages" class="table-scroll"></div><details><summary>Pipeline by expected close month</summary><div id="pipeline-months" class="table-scroll"></div></details></section>
+ </section>
+ <section id="accounts" class="view" hidden>
+  <div class="section-title"><div><h2>Account portfolio</h2><p class="subtle">Transactions grouped by account and product; no invented revenue potential.</p></div><button id="accounts-export" class="secondary">Export account analysis</button></div>
+  <div id="customer-kpis" class="kpi-grid"></div>
+  <div class="chart-grid two"><section class="panel"><h2>Customer segment mix</h2><div id="segments"></div></section><section class="panel"><h2>Leading accounts</h2><div id="top-accounts"></div></section></div>
+  <section class="panel"><div class="panel-head"><div><h2>Account-level performance</h2><p class="subtle" id="customer-count"></p></div><label class="compact">Search accounts<input id="account-search" type="search" placeholder="Account, segment or industry"></label></div><div id="customers" class="table-scroll"></div><div class="pager"><button id="account-prev" class="secondary">Previous</button><span id="account-page"></span><button id="account-next" class="secondary">Next</button></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Whitespace review</h2><p class="subtle">Observed seller-account pairs from 2025 through Nov 2026 without a booking for the product in Jan–Nov 2026. Candidate for review, not proof of customer need.</p></div><button id="whitespace-export" class="secondary">Export candidates</button></div><div id="whitespace-summary" class="mini-grid"></div><div id="whitespace-table" class="table-scroll limit-height"></div></section>
+ </section>
+ <section id="incentives" class="view" hidden>
+  <div class="notice"><strong>Illustrative quarterly compensation plan.</strong> This view uses all products, full-quarter quotas and selected seller/region/country. Neither the reporting-period nor product filter changes SIP calculations. Q4 is open and calculated payout is an estimate, not earned or payable.</div>
+  <div class="section-title"><div><h2>Sales incentive plan</h2><p class="subtle">Per seller, per quarter · closed-quarter earnings separated from open-quarter estimates</p></div><div class="inline-controls"><label class="compact">Quarter<select id="sip-quarter"><option value="all">All quarters</option><option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4 (open)</option></select></label><button id="sip-export" class="secondary">Export SIP CSV</button></div></div>
+  <div id="sip-kpis" class="kpi-grid"></div>
+  <div class="chart-grid two">
+   <section class="panel"><h2>Illustrative payout curve</h2><p class="subtle">Factor × individual target incentive; capped at 150%.</p><div id="curve"></div></section>
+   <section class="panel"><h2>Scenario calculator</h2><p class="subtle">Independent what-if example, not a change to the portfolio.</p><label class="calc-label">Quota attainment <strong id="calc-attainment">100%</strong><input type="range" id="calc" min="0" max="150" step="1" value="100"></label><label class="compact">Target bonus (EUR)<input id="calc-bonus" type="number" min="100" max="100000" step="100" value="5000"></label><div id="calc-result"></div></section>
+  </div>
+  <section class="panel"><div class="panel-head"><div><h2>Individual quarter results</h2><p class="subtle">Attainment basis points, payout factor and exact-cent calculations.</p></div></div><div id="sip-table" class="table-scroll"></div></section>
+ </section>
+ <section id="model" class="view" hidden>
+  <div class="notice"><strong>Power BI-ready source data.</strong> This public browser demo independently aggregates the same synthetic facts as SQLite. It does not run a SQL server or embed a Power BI report. Import the CSVs and use the provided model guide and DAX measures in Power BI Desktop.</div>
+  <div class="chart-grid two"><section class="panel"><h2>Star schema</h2><p class="subtle">Dimensions filter shared reporting facts; facts retain their own grain.</p><div class="model-diagram"><div class="dim">dim_month · dim_rep · dim_product · dim_account</div><div class="arrow" aria-hidden="true">↓</div><div class="fact-grid"><div>fact_booking<small>Booking line</small></div><div>fact_plan<small>Month × rep × product</small></div><div>fact_forecast<small>Version × month × rep × product</small></div><div>fact_pipeline<small>Open opportunity</small></div><div>fact_incentive<small>Rep × quarter</small></div></div></div><p class="subtle">Account relates to bookings and pipeline only. Period/product filters do not change quarterly SIP estimates. Use v_sip as a precomputed seller-quarter table.</p></section>
+   <section class="panel"><h2>Reproducible warehouse</h2><p class="subtle">Generate the SQLite database and importable fact/dimension CSVs locally using Python's standard library.</p><pre>python tools/build.py --output out</pre><ul class="linklist"><li><a href="https://github.com/Guernot/commercial-performance-intelligence/blob/main/sql/schema.sql">SQL schema and constraints ↗</a></li><li><a href="https://github.com/Guernot/commercial-performance-intelligence/blob/main/sql/views.sql">Reporting views &amp; exact-cent SIP calculation ↗</a></li><li><a href="https://github.com/Guernot/commercial-performance-intelligence/blob/main/powerbi/README.md">Power BI model guide ↗</a></li><li><a href="https://github.com/Guernot/commercial-performance-intelligence/blob/main/powerbi/measures.dax">DAX measure reference ↗</a></li></ul></section></div>
+  <section class="panel"><div class="panel-head"><div><h2>Download source tables</h2><p class="subtle">CSV, complete fictional dataset; amounts in integer euro cents. Use Power Query to type columns. No external upload.</p></div></div><div id="data-tables" class="table-scroll"></div></section>
+ </section>
+ <footer>Independent portfolio by Guernot Exantus · All values are simulated bookings and incentives, not accounting revenue or real performance.</footer>
+</main></div><noscript>JavaScript is required to calculate and display this demonstration.</noscript>
+</body></html>

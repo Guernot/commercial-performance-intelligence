@@ -1,0 +1,129 @@
+// Create the measures individually in Power BI Desktop.
+// Tables use exactly the CSV/SQL view names in powerbi/README.md.
+// Inputs in integer euro cents; measures named EUR divide by 100.
+// DAX reference has not been executed in Power BI Desktop in this environment.
+
+// Use the curated v_commercial_month table for the scorecard.
+// Only January–November 2026 has closed actuals; December is forecast only.
+Bookings EUR =
+DIVIDE(SUM(v_commercial_month[actual_minor]), 100)
+
+Closed Period OP EUR =
+DIVIDE(
+    CALCULATE(SUM(v_commercial_month[op_minor]), KEEPFILTERS(v_commercial_month[month] <= "2026-11")),
+    100
+)
+
+Comparable PY EUR =
+DIVIDE(
+    CALCULATE(SUM(v_commercial_month[py_minor]), KEEPFILTERS(v_commercial_month[month] <= "2026-11")),
+    100
+)
+
+OP Attainment =
+DIVIDE([Bookings EUR], [Closed Period OP EUR])
+
+OP Variance EUR =
+[Bookings EUR] - [Closed Period OP EUR]
+
+YoY Growth =
+DIVIDE([Bookings EUR] - [Comparable PY EUR], [Comparable PY EUR])
+
+Direct Contribution EUR =
+DIVIDE(SUM(v_commercial_month[contribution_minor]), 100)
+
+Direct Contribution % =
+DIVIDE([Direct Contribution EUR], [Bookings EUR])
+
+Discount % =
+DIVIDE(SUM(v_commercial_month[discount_minor]), SUM(v_commercial_month[gross_minor]))
+
+// Full-year metrics remove only the calendar month filters, retaining rep/product.
+FY Operating Plan EUR =
+DIVIDE(CALCULATE(SUM(v_commercial_month[op_minor]), REMOVEFILTERS(dim_month), REMOVEFILTERS(v_commercial_month[month])), 100)
+
+FY Latest Estimate EUR =
+DIVIDE(CALCULATE(SUM(v_commercial_month[latest_estimate_minor]), REMOVEFILTERS(dim_month), REMOVEFILTERS(v_commercial_month[month])), 100)
+
+FY Closed Bookings EUR =
+DIVIDE(CALCULATE(SUM(v_commercial_month[actual_minor]), REMOVEFILTERS(dim_month), REMOVEFILTERS(v_commercial_month[month])), 100)
+
+FY Remaining Gap EUR =
+MAX(0, [FY Operating Plan EUR] - [FY Closed Bookings EUR])
+
+FY Latest Estimate Attainment =
+DIVIDE([FY Latest Estimate EUR], [FY Operating Plan EUR])
+
+// December pipeline coverage: omitted deals excluded by SQL. Never add to LE.
+December Eligible Pipeline EUR =
+DIVIDE(
+    CALCULATE(SUM(v_open_pipeline[eligible_minor]), REMOVEFILTERS(dim_month), FILTER(ALL(v_open_pipeline[close_month]), v_open_pipeline[close_month] = "2026-12")),
+    100
+)
+
+December Weighted Pipeline EUR =
+DIVIDE(
+    CALCULATE(SUM(v_open_pipeline[weighted_minor]), REMOVEFILTERS(dim_month), FILTER(ALL(v_open_pipeline[close_month]), v_open_pipeline[close_month] = "2026-12")),
+    100
+)
+
+December Pipeline Coverage =
+DIVIDE([December Eligible Pipeline EUR], [FY Remaining Gap EUR])
+
+December Weighted Coverage =
+DIVIDE([December Weighted Pipeline EUR], [FY Remaining Gap EUR])
+
+// Separate account performance page. v_commercial_month has no account grain.
+// Use fact_booking and filter actual year/closed months appropriately.
+Account Bookings EUR =
+DIVIDE(
+    CALCULATE(SUM(fact_booking[net_minor]), KEEPFILTERS(fact_booking[month] >= "2026-01"), KEEPFILTERS(fact_booking[month] <= "2026-11")),
+    100
+)
+
+Account Contribution EUR =
+DIVIDE(
+    CALCULATE(SUM(fact_booking[net_minor]) - SUM(fact_booking[direct_cost_minor]), KEEPFILTERS(fact_booking[month] >= "2026-01"), KEEPFILTERS(fact_booking[month] <= "2026-11")),
+    100
+)
+
+Active Accounts =
+CALCULATE(DISTINCTCOUNT(fact_booking[account_id]), KEEPFILTERS(fact_booking[month] >= "2026-01"), KEEPFILTERS(fact_booking[month] <= "2026-11"))
+
+// SIP page: separate v_sip table relates to dim_rep only. Use v_sip[quarter] slicer.
+// SQL computes per-seller-quarter factors and exact-cent payout; never apply
+// nonlinear rates to a consolidated attainment ratio.
+Closed Quarter Payout EUR =
+DIVIDE(SUM(v_sip[earned_minor]), 100)
+
+Open Quarter Estimate EUR =
+DIVIDE(CALCULATE(SUM(v_sip[projected_payout_minor]), KEEPFILTERS(v_sip[quarter] = 4)), 100)
+
+Latest Incentive Estimate EUR =
+DIVIDE(SUM(v_sip[projected_payout_minor]), 100)
+
+Target Incentive EUR =
+DIVIDE(SUM(v_sip[target_bonus_minor]), 100)
+
+SIP Actual Attainment =
+DIVIDE(SUM(v_sip[actual_minor]), SUM(v_sip[quota_minor]))
+
+SIP Projected Attainment =
+DIVIDE(SUM(v_sip[projected_minor]), SUM(v_sip[quota_minor]))
+
+// Optional independent per-row DAX verification measure.
+Recomputed SIP Latest Estimate EUR =
+DIVIDE(
+    SUMX(
+        v_sip,
+        VAR AttBps = ROUND(DIVIDE(v_sip[projected_minor],v_sip[quota_minor])*10000,0)
+        VAR FactorBps =
+            SWITCH(TRUE(),
+                AttBps < 8000, 0,
+                AttBps < 10000, (AttBps - 8000)*5,
+                MIN(15000,10000+(AttBps-10000)*2)
+            )
+        RETURN ROUND(v_sip[target_bonus_minor]*FactorBps/10000,0)
+    ),
+    100
+)

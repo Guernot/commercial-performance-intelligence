@@ -1,0 +1,7 @@
+out/
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-journal
+.env*
+.DS_Store
