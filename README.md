@@ -1,5 +1,11 @@
 # Commercial Performance Intelligence
 
+> **Portfolio case study** · [View the full portfolio](https://guernot.github.io/#case-commercial) · [Commercial dashboard](https://guernot.github.io/commercial-performance-intelligence/)
+>
+> **Business challenge:** Commercial performance and sales incentive controls  
+> **Demonstration:** SQL star schema, forecast coverage, whitespace and illustrative incentive analysis.  
+> **Synthetic reference:** 2,047 synthetic booking lines · 312 open opportunities · 96 fictional accounts
+
 **Revenue Operations · Commercial Excellence · SQL · Power BI / DAX · Sales Incentives**
 
 A portfolio project by [Guernot Exantus](https://github.com/Guernot), demonstrating how a commercial team can turn a relational sales dataset into a reconciled management scorecard, account portfolio analysis and transparent quarterly incentive calculation.
